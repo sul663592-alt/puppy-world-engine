@@ -1,0 +1,423 @@
+<!--
+MIT License
+
+Copyright (c) 2026 Puppy World Engine contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>万象 · Puppy World Engine</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}
+:root{--ink:#302a43;--wine:#843f55;--line:#dfd9d3;--paper:#fffdf9;--muted:#6d6576}
+body{margin:0;background:#f4efe9;color:var(--ink);font:15px/1.65 system-ui,sans-serif}
+main{max-width:1110px;margin:auto;padding:24px}
+nav,.row,.options,.meta,.choices,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav,.row,footer{justify-content:space-between}
+nav{margin-bottom:22px}b{font-size:17px}i{color:var(--wine);font:bold 14px Georgia}
+button,input,select,textarea{border:1px solid var(--line);font:inherit;color:inherit;background:var(--paper);border-radius:9px;padding:8px 13px;max-width:100%;min-width:0}
+button,select{cursor:pointer}button:hover{border-color:var(--wine);box-shadow:0 2px 8px #472c3614}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d69a48}
+.primary{color:white;background:var(--wine);border-color:var(--wine)}
+header{position:relative;overflow:hidden;background:#282540;color:#fff9ea;border-radius:17px;padding:28px 32px;isolation:isolate}
+header svg{position:absolute;right:0;bottom:0;height:100%;z-index:-2}
+header:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#282540 12%,transparent 83%);z-index:-1}
+h1,h2,p{margin:0;overflow-wrap:anywhere}
+h1{font:600 clamp(29px,4vw,42px)/1.4 Georgia,serif;letter-spacing:2px;max-width:68%;margin:9px 0 14px}
+h2{font-size:18px}
+small,footer,.meta,.hint{color:var(--muted);font-size:13px}
+header small{font:bold 12px Georgia;color:#ffcf9b;letter-spacing:3px}
+header select{background:#282540b0;border-color:#fff5;color:white;max-width:70%;padding:5px 10px}
+header option{background:#282540}
+.grid{display:grid;grid-template-columns: minmax(0,1.65fr) minmax(0,1fr);gap:18px;margin:18px 0}
+section,dialog{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:22px;min-width:0}
+aside{display:grid;gap:16px;align-content:start;min-width:0}
+.grid>section{align-self:start}
+.meta{margin-bottom:7px}
+.entry{border-top:1px solid #e9e2dd;padding:16px 0}
+.entry:last-child{padding-bottom:0}
+.entry span{font-size:12px;color:#22635e;background:#e4f1e9;padding:1px 7px;border-radius:5px}
+.entry .hypothesis,.entry .unknown{background:#f7ead5;color:#85520b}
+.entry .only{background:#f9e4e8;color:#893950}
+.entry small{display:block;margin-top:7px;overflow-wrap:anywhere}
+.link{margin-left:auto;border:0;font-size:13px;padding:3px;color:var(--wine)}
+#list{margin-top:14px;max-height:760px;overflow:auto}
+.options{margin:16px 0 6px;gap:6px}
+.options button{font-size:14px;padding:5px 11px;border-radius:18px;overflow-wrap:anywhere}
+.options [aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+label{display:block;margin:11px 0 4px;font-size:14px}
+label>input:not([type=checkbox]),label>select,textarea{display:block;width:100%;margin-top:6px}
+.choices label{margin:0;overflow-wrap:anywhere}
+input[type=checkbox]{accent-color:var(--wine);vertical-align:middle;width:17px;height:17px}
+textarea{resize:vertical}form button{margin-top:13px}
+form .row label{flex:1;min-width:114px}
+#checkRows label{margin-top:6px;overflow-wrap:anywhere}
+#checkRows{max-height:190px;overflow:auto}
+#result{color:var(--wine);margin-top:8px}
+dialog{color:var(--ink);width:min(440px,92%)}
+dialog::backdrop{background:#21183275}
+#notice{position:fixed;bottom:18px;margin:auto;width:fit-content;max-width:95%;left:0;right:0;padding:9px 16px;background:var(--ink);border-radius:9px;color:white;z-index:3}
+#brief{white-space:pre-wrap;max-height:50vh;overflow:auto;overflow-wrap:anywhere}
+@media(max-width:780px){main{padding:14px}.grid{grid-template-columns:100%}section{padding:16px}header{padding:20px}header svg{right:-65px}header:after{background:linear-gradient(90deg,#282540 0%,transparent 98%)}.choices{gap:7px}nav{margin-bottom:13px}.row button{font-size:14px}input,textarea,select{font-size:16px}}
+</style>
+<main>
+<nav><b>✦ 万象 &nbsp; <i>Puppy World Engine</i></b><div class="choices"><button id="new">新建</button><button id="load">导入</button><input type="file" id="file" accept=".json" hidden><button id="save" class="primary">导出完整存档 ↓</button></div></nav>
+<header>
+<svg viewBox="0 0 660 200" aria-hidden="true">
+<defs>
+<linearGradient id="d" x2="0" y2="1"><stop stop-color="#373467"/><stop offset=".55" stop-color="#c7757c"/><stop offset=".69" stop-color="#ffbc85"/><stop offset="1" stop-color="#76618c"/></linearGradient>
+<pattern id="w" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="3" fill="#ffc987"/></pattern>
+</defs>
+<path fill="url(#d)" d="M0 0h660v200H0z"/>
+<circle cx="472" cy="94" r="51" fill="#ffe2a5"/>
+<path fill="#665275" d="M0 69l152 26 127-19 80 35 39-7 72 26 88-25 55 4 47-28v54H0"/>
+<path fill="#42375c" d="M95 140v-29h65V94h55v25h39V86h39v44h25V99h29v18h21v-9h30v16h26v16z"/>
+<path fill="url(#w)" d="M160 100h50v32h-50zm101-8h26v34h-26zm63 14h15v26h-15zm51 6h23v11h-23z"/>
+<path fill="#f7ca92" opacity=".75" d="M408 143h116l-39 4 24 3-60 3 58 5-77 2 21-3-40-5 32-4z"/>
+<path fill="#302943" d="M445 162l103-32 38 1 74-23v92H410zm98-24 12-72h16l12 72zM549 69v-5h28v5zm0-22 14-13 14 13z"/>
+<path fill="#ffe6a7" d="M555 48h16v14h-16zM551 53L267 18l2 66 282-25z" opacity=".46"/>
+<path stroke="#302943" stroke-width="3" d="M555 46v18m16-18v18m-8-28V23M0 172h660M0 190h660M310 172v28m49-28v28m49-28v28m49-28v28"/>
+<path fill="#241f38" d="M0 134h280l20 8 9 10-1 11H0zm0 32h660v8H0z"/>
+<path fill="#ffcf99" d="M16 140h23v11H16zm30 0h23v11H46zm30 0h23v11H76zm30 0h23v11h-23zm30 0h23v11h-23zm30 0h23v11h-23zm30 0h23v11h-23zm30 0h23v11h-23zm36 0h18l13 10h-31z"/>
+<path fill="none" stroke="#382942" stroke-width="2" d="M374 56q8-3 13 3 3-8 12-8m-37 17q6-2 9 2 1-5 6-6m208 13q6-2 9 2 1-5 6-6"/>
+</svg>
+<small>STORY LOG &nbsp; / &nbsp; 01</small><h1 id="title"></h1>
+<div class="choices">分支 <select id="branch" aria-label="当前分支"></select></div>
+</header>
+<div class="grid" id="grid">
+<section>
+<div class="row"><h2>故事时间线</h2><button id="preview">导出本视角摘要 ↗</button></div>
+<div id="lenses" class="options"></div>
+<div id="hint" class="hint"></div><div id="list"></div>
+</section>
+<aside id="panels">
+<section id="audit"><h2>知情检查</h2><p class="hint">勾选角色准备当作事实说出的内容。</p>
+<form id="probe"><label>发言人<select id="actor"></select></label><div id="checkRows"></div>
+<button>检查选中内容</button><p role="status" id="result"></p></form></section>
+<section id="editor"><h2>添加剧情记录</h2>
+<form id="note"><textarea aria-label="记录内容" id="text" rows="3" required maxlength="1200" placeholder="一句写清谁发现了什么…"></textarea>
+<div class="row"><label>距上一条（分钟）<input id="elapsed" type="number" min="0" value="5" required></label>
+<label>性质<select id="kind"><option value="confirmed">已确认</option><option value="hypothesis">推测</option><option value="unknown">待查</option></select></label></div>
+<label>谁知道这条消息？</label><div class="choices" id="cast"></div>
+<label><input type="checkbox" id="public"> 读者也可以看到</label>
+<button class="primary">＋ 记入当前分支</button></form></section>
+</aside></div>
+<footer><span id="storage"></span><button id="demo">载入示例</button><span>V0.1.0　/　MIT</span></footer>
+</main>
+<dialog id="modal"><form id="start"><h2>新建故事</h2><label>故事名<input id="name" maxlength="80" required></label><label>角色名 · 用顿号或逗号隔开<input id="people" required placeholder="叶青、白澍"></label>
+<div class="row"><button type="button" id="cancel">取消</button><button class="primary">创建</button></div></form></dialog>
+<dialog id="export"><h2>核对摘要</h2><p class="hint">仅包含当前视角可见的条目。分享前请再检查正文。</p><hr><p id="brief"></p><hr>
+<div class="row"><button id="close">关闭</button><button id="download" class="primary">保存 TXT</button></div></dialog>
+<div id="notice" role="status" hidden></div>
+<script>// A scene is an immutable checkpoint. Branch heads point into the same append-only log.
+(function (scope) {
+  'use strict';
+  const FORMAT = 'pwe-continuity/1';
+  const KINDS = ['confirmed', 'hypothesis', 'unknown'];
+  const valid = (condition, message) => { if (!condition) throw new Error(message); };
+  const str = (s, max = 80) => typeof s === 'string' && s.trim() === s &&
+    s.length > 0 && s.length <= max && !/[\u0000-\u001f]/.test(s);
+  const list = (a, max) => Array.isArray(a) && a.length <= max;
+  const unique = a => new Set(a).size === a.length;
+  const time = t => Number.isSafeInteger(t) && t >= 0;
+  function fields(row, keys) {
+    valid(row && typeof row === 'object' && !Array.isArray(row) &&
+      Object.keys(row).length === keys.length && keys.every(k => Object.hasOwn(row, k)),
+      '字段不完整或含未知字段 / Expected: ' + keys.join(', '));
+  }
+  function validate(book) {
+    fields(book, ['format','title','cast','branches','scenes']);
+    valid(book.format === FORMAT && str(book.title), '格式或标题错误 / Invalid book');
+    valid(list(book.cast, 32) && book.cast.length && unique(book.cast) &&
+      book.cast.every(x => str(x, 36)), '需要 1–32 个不同角色 / Invalid cast');
+    valid(list(book.scenes, 5000) && list(book.branches, 128) && book.branches.length,
+      '分支或记录数量超限 / Invalid size');
+    const reachable = new Set();
+    const earlier = (id, max) => id === null || (time(id) && id < max);
+    for (const [i, e] of book.scenes.entries()) {
+      fields(e, ['parent','minute','kind','text','knows','public']);
+      valid(earlier(e.parent, i), '无效的前序记录 / Bad parent #' + i);
+      valid(time(e.minute) && (e.parent === null || e.minute >= book.scenes[e.parent].minute),
+        '时间倒退 / Invalid time #' + i);
+      valid(KINDS.includes(e.kind) && str(e.text, 1200) && typeof e.public === 'boolean',
+        '记录内容不合规 / Bad entry #' + i);
+      valid(list(e.knows, book.cast.length) && unique(e.knows) &&
+        e.knows.every(name => book.cast.includes(name)), '知情角色无效 / Invalid audience #' + i);
+    }
+    for (const b of book.branches) {
+      fields(b, ['name','head']);
+      valid(str(b.name, 42) && earlier(b.head, book.scenes.length), '无效分支 / Invalid branch');
+      for (let i = b.head; i !== null && !reachable.has(i); i = book.scenes[i].parent) reachable.add(i);
+    }
+    valid(unique(book.branches.map(b => b.name)), '分支重名 / Duplicate branch');
+    valid(reachable.size === book.scenes.length, '存在游离记录 / Orphan entry');
+    return true;
+  }
+  function create(title, cast) {
+    const book = {format: FORMAT, title, cast: [...cast], branches:[{name:'main',head:null}], scenes:[]};
+    validate(book);
+    return book;
+  }
+  function head(book, branch) {
+    validate(book);
+    const b = book.branches.find(b => b.name === branch);
+    valid(b, '找不到分支 / Unknown branch');
+    return b.head;
+  }
+  function path(book, branch) {
+    const ids = [];
+    for (let i = head(book, branch); i !== null; i = book.scenes[i].parent) ids.push(i);
+    return ids.reverse();
+  }
+  function append(book, branch, entry) {
+    const parent = head(book, branch);
+    fields(entry,['minute','kind','text','knows','public']);
+    const next = structuredClone(book);
+    next.branches.find(b => b.name === branch).head = next.scenes.length;
+    next.scenes.push({...structuredClone(entry), parent});
+    validate(next);
+    return next;
+  }
+  function fork(book, branch, at, name) {
+    const ids = path(book, branch);
+    valid(at === null || ids.includes(at), '请选择本分支的节点 / Unrelated checkpoint');
+    const next = structuredClone(book);
+    next.branches.push({name,head:at});
+    validate(next);
+    return next;
+  }
+  // Public means reader-visible. Characters may know private facts and miss public ones.
+  function view(book, branch, lens = 'reader', actor = null) {
+    const ids = path(book, branch);
+    valid(lens === 'writer' || lens === 'reader' || (lens === 'actor' && book.cast.includes(actor)),
+      '视角无效 / Invalid perspective');
+    return ids.map(id => ({id, row:book.scenes[id]})).filter(({row}) =>
+      lens === 'writer' || (lens === 'reader' ? row.public : row.knows.includes(actor)))
+      .map(({id, row}) => lens === 'writer' ? {...structuredClone(row), id} :
+        {text:row.text, minute:row.minute, kind:row.kind});
+  }
+  function brief(book, branch, lens, actor) {
+    const labels = {confirmed:'已确认', hypothesis:'推测', unknown:'待查'};
+    return view(book,branch,lens,actor).map(r =>
+      '+' + r.minute + ' min · ' + labels[r.kind] + ' ｜ ' + r.text).join('\n');
+  }
+  // List only the positions of out-of-view claims. Never copy their text into diagnostics.
+  function check(book, branch, actor, claims) {
+    const ids = new Set(path(book,branch));
+    valid(book.cast.includes(actor) && list(claims,5000), 'Invalid actor or claims');
+    const issues = [];
+    claims.forEach((id,index) => {
+      if (!ids.has(id) || !book.scenes[id].knows.includes(actor)) issues.push({index,code:'UNAVAILABLE'});
+      else if (book.scenes[id].kind !== 'confirmed') issues.push({index,code:'UNCONFIRMED'});
+    });
+    return issues;
+  }
+  const api = {create,validate,path,append,fork,view,brief,check};
+  if (typeof module !== 'undefined') module.exports = api;
+  else scope.PuppyWorld = api;
+})(globalThis);
+</script>
+<script>const demo = {"format":"pwe-continuity/1","title":"雾港夜班","cast":["沈灯","林见舟","宋遥"],"branches":[{"name":"main","head":3},{"name":"如果列车准时开出","head":4}],"scenes":[{"parent":null,"minute":0,"kind":"confirmed","text":"海雾漫过旧码头。旅客沈灯、站长林见舟和报务员宋遥在候车室听见了开车铃。","knows":["沈灯","林见舟","宋遥"],"public":true},{"parent":0,"minute":4,"kind":"confirmed","text":"站长林见舟接到调度室的电话。桥上有一盏红色手灯，末班车必须停运。","knows":["林见舟"],"public":false},{"parent":1,"minute":7,"kind":"confirmed","text":"沈灯听见广播宣布末班车停运。售票窗口后，宋遥正把车票一张张退回来。","knows":["沈灯","林见舟","宋遥"],"public":true},{"parent":2,"minute":11,"kind":"hypothesis","text":"沈灯猜测，停运或许与今天失踪的渡船有关。","knows":["沈灯"],"public":true},{"parent":0,"minute":6,"kind":"unknown","text":"列车离开雾港。空座上那本潮湿的日记是谁留下的？","knows":["沈灯","宋遥"],"public":true}]};</script>
+<script>'use strict';
+const E = PuppyWorld;
+const $ = id => document.getElementById(id);
+const key = 'puppy.continuity.1';
+let book = demo, branch = 'main', lens = 'writer', actor = null, timer;
+const labels = {confirmed:'已确认',hypothesis:'推测',unknown:'待查'};
+function flash(message) {
+  $('notice').textContent = message;
+  $('notice').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => $('notice').hidden = true, 4000);
+}
+function run(fn) {
+  try { fn(); } catch (e) { flash(e.message); }
+}
+function el(tag, text, cls = '') {
+  const n = document.createElement(tag);
+  n.textContent = text;
+  n.className = cls;
+  return n;
+}
+function box(parent, value, text) {
+  const n = el('label',text);
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.value = value;
+  n.prepend(input);
+  $(parent).append(n);
+}
+function selected(id) {
+  return [...$(id).querySelectorAll(':checked')].map(n => n.value);
+}
+function save(next, target, keepLens = false) {
+  E.path(next,target);
+  book = next;
+  branch = target;
+  if (!keepLens) { lens = 'writer'; actor = null; }
+  $('note').reset();
+  try {
+    localStorage.setItem(key,JSON.stringify({book,branch}));
+    $('storage').textContent = '已暂存于本机浏览器 · 请定期导出 JSON 备份';
+  } catch {
+    $('storage').textContent = '仅在当前页面保留，请在关闭前导出';
+  }
+  render();
+}
+function replace(next) {
+  E.validate(next);
+  if (confirm('替换当前故事及所有分支？如需保留，请先取消并导出完整存档。')) {
+    save(next,next.branches[0].name);
+    return true;
+  }
+}
+function fork(id) {
+  const name = prompt('从这里开辟新分支，原路径会保留。请输入分支名。');
+  if (name) run(() => save(E.fork(book,branch,id,name.trim()),name.trim()));
+}
+function render() {
+  const writer = lens === 'writer';
+  const rows = E.view(book,branch,lens,actor);
+  $('title').textContent = book.title;
+  $('branch').replaceChildren(...book.branches.map(b => new Option(b.name,b.name)));
+  $('branch').value = branch;
+  $('lenses').replaceChildren();
+  for (const [label,mode,name] of [['编剧','writer',null],['读者','reader',null],
+    ...book.cast.map(s => [s,'actor',s])]) {
+    const button = el('button',label);
+    button.setAttribute('aria-pressed',String(mode === lens && name === actor));
+    button.onclick = () => { lens = mode; actor = name; render(); };
+    $('lenses').append(button);
+  }
+  $('hint').textContent = writer ? '查看全部记录 · 可从任意一条记录开辟新分支' :
+    lens === 'reader' ? '读者视角 · 只列出已公开的内容' : '人物视角 · 只列出该角色知情的内容';
+  $('list').replaceChildren();
+  $('list').scrollTop = 0;
+  $('editor').hidden = $('audit').hidden = !writer;
+  $('panels').hidden = !writer;
+  $('grid').style.gridTemplateColumns = writer ? '' : '100%';
+  $('result').textContent = '';
+  $('checkRows').replaceChildren();
+  $('actor').replaceChildren(...book.cast.map(x => new Option(x,x)));
+  if (writer) {
+    const checked = selected('cast');
+    $('cast').replaceChildren();
+    book.cast.forEach(x => box('cast',x,x));
+    for (const c of $('cast').querySelectorAll('input')) c.checked = checked.includes(c.value);
+  }
+  for (const [n,row] of rows.entries()) {
+    const card = el('article','','entry');
+    const meta = el('div','','meta');
+    meta.append('＋' + row.minute + ' min',el('span',labels[row.kind],row.kind));
+    card.append(meta,el('p',row.text));
+    if (writer) {
+      if (!row.public) meta.append(el('span','幕后','only'));
+      const split = el('button','从此分支 ↗','link');
+      split.onclick = () => fork(row.id);
+      meta.append(split);
+      card.append(el('small','知情 · ' + (row.knows.join('、') || '仅编剧')));
+      box('checkRows',row.id,(n+1)+' · '+row.text);
+    }
+    $('list').append(card);
+  }
+  if (!rows.length) $('list').append(el('p',writer ? '添加第一条记录，开始你的故事。' : '暂无可见记录。'));
+  if (writer) {
+    const start = el('button','从空白起点分支','link');
+    start.onclick = () => fork(null);
+    $('list').append(start);
+  }
+}
+$('actor').onchange = $('checkRows').onchange = () => $('result').textContent = '';
+$('branch').onchange = () => save(book,$('branch').value,true);
+$('probe').onsubmit = event => {
+  event.preventDefault();
+  const ids = selected('checkRows').map(Number);
+  const issues = E.check(book,branch,$('actor').value,ids);
+  const all = E.path(book,branch);
+  $('result').textContent = !ids.length ? '请先勾选一条记录。' : issues.length ?
+    issues.map(x => '第'+(all.indexOf(ids[x.index])+1)+'条 · '+
+      (x.code === 'UNAVAILABLE' ? '角色不知情' : '尚未证实')).join(' ｜ ') : '所选记录均已确认，且角色知情。';
+};
+$('note').onsubmit = event => {
+  event.preventDefault();
+  run(() => {
+    const last = book.scenes[E.path(book,branch).at(-1)];
+    save(E.append(book,branch,{minute:(last?.minute ?? 0)+Number($('elapsed').value),
+      kind:$('kind').value,text:$('text').value.trim().replace(/[\r\n\t]+/g,' '),
+      knows:selected('cast'),public:$('public').checked}),branch);
+    $('list').scrollTop = $('list').scrollHeight;
+    flash('已添加记录');
+  });
+};
+function download(name,text) {
+  const url = URL.createObjectURL(new Blob([text],{type:'application/octet-stream'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url),10000);
+}
+$('save').onclick = () => {
+  if (confirm('完整 JSON 包含所有分支及秘密。只分享一位角色的知识，请取消并选择视角摘要。'))
+    download('pwe-'+Date.now()+'.json',JSON.stringify(book,null,2));
+};
+$('preview').onclick = () => {
+  const summary = E.brief(book,branch,lens,actor);
+  if (!summary) return flash('暂无内容可导出');
+  $('brief').textContent = summary;
+  $('export').showModal();
+};
+$('close').onclick = () => $('export').close();
+$('download').onclick = () => download('brief.txt',$('brief').textContent);
+$('new').onclick = () => $('modal').showModal();
+$('cancel').onclick = () => $('modal').close();
+$('start').onsubmit = event => {
+  event.preventDefault();
+  try {
+    if (replace(E.create($('name').value.trim(),$('people').value.split(/[,，、]/).map(x => x.trim())))) {
+      $('modal').close();
+      $('start').reset();
+    }
+  } catch (err) { alert(err.message); }
+};
+$('demo').onclick = () => replace(demo);
+$('load').onclick = () => $('file').click();
+$('file').onchange = async event => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 64000000) throw Error('文件超过 64 MB');
+    replace(JSON.parse(await file.text()));
+  } catch (err) { flash('导入失败 · '+err.message); }
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved) save(saved.book,saved.branch);
+  else save(demo,'main');
+} catch {
+  $('storage').textContent = '暂存未读取，当前展示示例 · 编辑前请备份原数据';
+  render();
+}
+</script>
+</html>

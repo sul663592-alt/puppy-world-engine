@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>万象 · Puppy World Engine</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}
+:root{--ink:#302a43;--wine:#843f55;--line:#dfd9d3;--paper:#fffdf9;--muted:#6d6576}
+body{margin:0;background:#f4efe9;color:var(--ink);font:15px/1.65 system-ui,sans-serif}
+main{max-width:1110px;margin:auto;padding:24px}
+nav,.row,.options,.meta,.choices,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav,.row,footer{justify-content:space-between}
+nav{margin-bottom:22px}b{font-size:17px}i{color:var(--wine);font:bold 14px Georgia}
+button,input,select,textarea{border:1px solid var(--line);font:inherit;color:inherit;background:var(--paper);border-radius:9px;padding:8px 13px;max-width:100%;min-width:0}
+button,select{cursor:pointer}button:hover{border-color:var(--wine);box-shadow:0 2px 8px #472c3614}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d69a48}
+.primary{color:white;background:var(--wine);border-color:var(--wine)}
+header{position:relative;overflow:hidden;background:#282540;color:#fff9ea;border-radius:17px;padding:28px 32px;isolation:isolate}
+header svg{position:absolute;right:0;bottom:0;height:100%;z-index:-2}
+header:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#282540 12%,transparent 83%);z-index:-1}
+h1,h2,p{margin:0;overflow-wrap:anywhere}
+h1{font:600 clamp(29px,4vw,42px)/1.4 Georgia,serif;letter-spacing:2px;max-width:68%;margin:9px 0 14px}
+h2{font-size:18px}
+small,footer,.meta,.hint{color:var(--muted);font-size:13px}
+header small{font:bold 12px Georgia;color:#ffcf9b;letter-spacing:3px}
+header select{background:#282540b0;border-color:#fff5;color:white;max-width:70%;padding:5px 10px}
+header option{background:#282540}
+.grid{display:grid;grid-template-columns: minmax(0,1.65fr) minmax(0,1fr);gap:18px;margin:18px 0}
+section,dialog{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:22px;min-width:0}
+aside{display:grid;gap:16px;align-content:start;min-width:0}
+.grid>section{align-self:start}
+.meta{margin-bottom:7px}
+.entry{border-top:1px solid #e9e2dd;padding:16px 0}
+.entry:last-child{padding-bottom:0}
+.entry span{font-size:12px;color:#22635e;background:#e4f1e9;padding:1px 7px;border-radius:5px}
+.entry .hypothesis,.entry .unknown{background:#f7ead5;color:#85520b}
+.entry .only{background:#f9e4e8;color:#893950}
+.entry small{display:block;margin-top:7px;overflow-wrap:anywhere}
+.link{margin-left:auto;border:0;font-size:13px;padding:3px;color:var(--wine)}
+#list{margin-top:14px;max-height:760px;overflow:auto}
+.options{margin:16px 0 6px;gap:6px}
+.options button{font-size:14px;padding:5px 11px;border-radius:18px;overflow-wrap:anywhere}
+.options [aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+label{display:block;margin:11px 0 4px;font-size:14px}
+label>input:not([type=checkbox]),label>select,textarea{display:block;width:100%;margin-top:6px}
+.choices label{margin:0;overflow-wrap:anywhere}
+input[type=checkbox]{accent-color:var(--wine);vertical-align:middle;width:17px;height:17px}
+textarea{resize:vertical}form button{margin-top:13px}
+form .row label{flex:1;min-width:114px}
+#checkRows label{margin-top:6px;overflow-wrap:anywhere}
+#checkRows{max-height:190px;overflow:auto}
+#result{color:var(--wine);margin-top:8px}
+dialog{color:var(--ink);width:min(440px,92%)}
+dialog::backdrop{background:#21183275}
+#notice{position:fixed;bottom:18px;margin:auto;width:fit-content;max-width:95%;left:0;right:0;padding:9px 16px;background:var(--ink);border-radius:9px;color:white;z-index:3}
+#brief{white-space:pre-wrap;max-height:50vh;overflow:auto;overflow-wrap:anywhere}
+@media(max-width:780px){main{padding:14px}.grid{grid-template-columns:100%}section{padding:16px}header{padding:20px}header svg{right:-65px}header:after{background:linear-gradient(90deg,#282540 0%,transparent 98%)}.choices{gap:7px}nav{margin-bottom:13px}.row button{font-size:14px}input,textarea,select{font-size:16px}}
+</style>
+<main>
+<nav><b>✦ 万象 &nbsp; <i>Puppy World Engine</i></b><div class="choices"><button id="new">新建</button><button id="load">导入</button><input type="file" id="file" accept=".json" hidden><button id="save" class="primary">导出完整存档 ↓</button></div></nav>
+<header>
+<svg viewBox="0 0 660 200" aria-hidden="true">
+<defs>
+<linearGradient id="d" x2="0" y2="1"><stop stop-color="#373467"/><stop offset=".55" stop-color="#c7757c"/><stop offset=".69" stop-color="#ffbc85"/><stop offset="1" stop-color="#76618c"/></linearGradient>
+<pattern id="w" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="3" fill="#ffc987"/></pattern>
+</defs>
+<path fill="url(#d)" d="M0 0h660v200H0z"/>
+<circle cx="472" cy="94" r="51" fill="#ffe2a5"/>
+<path fill="#665275" d="M0 69l152 26 127-19 80 35 39-7 72 26 88-25 55 4 47-28v54H0"/>
+<path fill="#42375c" d="M95 140v-29h65V94h55v25h39V86h39v44h25V99h29v18h21v-9h30v16h26v16z"/>
+<path fill="url(#w)" d="M160 100h50v32h-50zm101-8h26v34h-26zm63 14h15v26h-15zm51 6h23v11h-23z"/>
+<path fill="#f7ca92" opacity=".75" d="M408 143h116l-39 4 24 3-60 3 58 5-77 2 21-3-40-5 32-4z"/>
+<path fill="#302943" d="M445 162l103-32 38 1 74-23v92H410zm98-24 12-72h16l12 72zM549 69v-5h28v5zm0-22 14-13 14 13z"/>
+<path fill="#ffe6a7" d="M555 48h16v14h-16zM551 53L267 18l2 66 282-25z" opacity=".46"/>
+<path stroke="#302943" stroke-width="3" d="M555 46v18m16-18v18m-8-28V23M0 172h660M0 190h660M310 172v28m49-28v28m49-28v28m49-28v28"/>
+<path fill="#241f38" d="M0 134h280l20 8 9 10-1 11H0zm0 32h660v8H0z"/>
+<path fill="#ffcf99" d="M16 140h23v11H16zm30 0h23v11H46zm30 0h23v11H76zm30 0h23v11h-23zm30 0h23v11h-23zm30 0h23v11h-23zm30 0h23v11h-23zm30 0h23v11h-23zm36 0h18l13 10h-31z"/>
+<path fill="none" stroke="#382942" stroke-width="2" d="M374 56q8-3 13 3 3-8 12-8m-37 17q6-2 9 2 1-5 6-6m208 13q6-2 9 2 1-5 6-6"/>
+</svg>
+<small>STORY LOG &nbsp; / &nbsp; 01</small><h1 id="title"></h1>
+<div class="choices">分支 <select id="branch" aria-label="当前分支"></select></div>
+</header>
+<div class="grid" id="grid">
+<section>
+<div class="row"><h2>故事时间线</h2><button id="preview">导出本视角摘要 ↗</button></div>
+<div id="lenses" class="options"></div>
+<div id="hint" class="hint"></div><div id="list"></div>
+</section>
+<aside id="panels">
+<section id="audit"><h2>知情检查</h2><p class="hint">勾选角色准备当作事实说出的内容。</p>
+<form id="probe"><label>发言人<select id="actor"></select></label><div id="checkRows"></div>
+<button>检查选中内容</button><p role="status" id="result"></p></form></section>
+<section id="editor"><h2>添加剧情记录</h2>
+<form id="note"><textarea aria-label="记录内容" id="text" rows="3" required maxlength="1200" placeholder="一句写清谁发现了什么…"></textarea>
+<div class="row"><label>距上一条（分钟）<input id="elapsed" type="number" min="0" value="5" required></label>
+<label>性质<select id="kind"><option value="confirmed">已确认</option><option value="hypothesis">推测</option><option value="unknown">待查</option></select></label></div>
+<label>谁知道这条消息？</label><div class="choices" id="cast"></div>
+<label><input type="checkbox" id="public"> 读者也可以看到</label>
+<button class="primary">＋ 记入当前分支</button></form></section>
+</aside></div>
+<footer><span id="storage"></span><button id="demo">载入示例</button><span>V0.1.0　/　MIT</span></footer>
+</main>
+<dialog id="modal"><form id="start"><h2>新建故事</h2><label>故事名<input id="name" maxlength="80" required></label><label>角色名 · 用顿号或逗号隔开<input id="people" required placeholder="叶青、白澍"></label>
+<div class="row"><button type="button" id="cancel">取消</button><button class="primary">创建</button></div></form></dialog>
+<dialog id="export"><h2>核对摘要</h2><p class="hint">仅包含当前视角可见的条目。分享前请再检查正文。</p><hr><p id="brief"></p><hr>
+<div class="row"><button id="close">关闭</button><button id="download" class="primary">保存 TXT</button></div></dialog>
+<div id="notice" role="status" hidden></div>
+<script>/*ENGINE*/</script>
+<script>const demo = /*EXAMPLE*/;</script>
+<script>/*APP*/</script>
+</html>

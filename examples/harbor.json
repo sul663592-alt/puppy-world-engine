@@ -1,0 +1,13 @@
+{
+  "format": "pwe-continuity/1",
+  "title": "雾港夜班",
+  "cast": ["沈灯", "林见舟", "宋遥"],
+  "branches": [{"name":"main","head":3},{"name":"如果列车准时开出","head":4}],
+  "scenes": [
+    {"parent":null,"minute":0,"kind":"confirmed","text":"海雾漫过旧码头。旅客沈灯、站长林见舟和报务员宋遥在候车室听见了开车铃。","knows":["沈灯","林见舟","宋遥"],"public":true},
+    {"parent":0,"minute":4,"kind":"confirmed","text":"站长林见舟接到调度室的电话。桥上有一盏红色手灯，末班车必须停运。","knows":["林见舟"],"public":false},
+    {"parent":1,"minute":7,"kind":"confirmed","text":"沈灯听见广播宣布末班车停运。售票窗口后，宋遥正把车票一张张退回来。","knows":["沈灯","林见舟","宋遥"],"public":true},
+    {"parent":2,"minute":11,"kind":"hypothesis","text":"沈灯猜测，停运或许与今天失踪的渡船有关。","knows":["沈灯"],"public":true},
+    {"parent":0,"minute":6,"kind":"unknown","text":"列车离开雾港。空座上那本潮湿的日记是谁留下的？","knows":["沈灯","宋遥"],"public":true}
+  ]
+}
